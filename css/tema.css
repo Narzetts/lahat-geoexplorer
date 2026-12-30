@@ -1,0 +1,15 @@
+/* Tema peta topografi: tinta sungai, kertas, hutan, merah jalan */
+:root{--g:#1f6b50;--d:#10262b;--bg:#eef1ec;--s:#dfe8e1;--a:#c23b22;--t:#14252a;--l:#cfdad2}
+body{font-family:Figtree,system-ui,sans-serif;font-size:14px}h2,h3,header h1,.card b{font-family:'Bricolage Grotesque',Figtree,sans-serif}
+header h1{font-size:20px;letter-spacing:-.02em}header h1 small{font-family:Figtree;letter-spacing:0}
+nav{background:var(--d);color:#e8efe9;border:0}nav h2,nav h3{color:#fff}nav section{border-color:#ffffff22}nav .muted,nav .layer small{color:#a9bdb4}
+nav button{background:transparent;color:inherit;border-color:#ffffff2b}nav button:hover{background:#ffffff14}nav input,nav select{background:#fff;color:var(--t)}nav .err{color:#ffab99}nav .card{background:#ffffff10;border-color:#ffffff22}nav .card b{color:#fff}
+#menu button{position:relative;padding:9px 12px;transition:padding .2s,background .2s}#menu button:hover{padding-left:18px}#menu button.on{background:#eef1ec;color:var(--d)}
+button{border-radius:6px}button:active{scale:.96}button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.card{border-width:0 0 0 3px;border-left-color:var(--g);border-radius:2px;transition:translate .2s}#stats .card:hover{translate:0 -3px}.card b{color:var(--d);font-size:26px}
+#tools{border-radius:6px}
+#leg{position:absolute;z-index:1000;left:10px;bottom:40px;max-height:45%;overflow:auto;background:#fff;border:1px solid var(--l);border-radius:6px;padding:6px 10px;font-size:12px}#leg summary{cursor:pointer;font-weight:600}#leg i{display:inline-block;width:14px;height:4px;margin-right:6px;vertical-align:middle}
+#hai{border:0;border-radius:8px;width:min(360px,92vw);padding:20px}#hai::backdrop{background:#10262baa}
+@media(max-width:1000px){nav,#detail{top:auto;left:0;right:0;width:auto;height:55vh;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px #0004;animation:naik .25s ease-out}#detail{z-index:1600}}
+@keyframes naik{from{transform:translateY(40%)}}
+@media print{#leg,#hai{display:none!important}}

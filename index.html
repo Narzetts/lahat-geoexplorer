@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAHAT GEOEXPLORER</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/tema.css">
+</head><body>
+<header><button id="burger" aria-label="Menu"><i data-lucide="menu"></i></button><h1>Lahat GeoExplorer<small>Interactive Geographic Information System</small></h1><span id="crumb"></span><button id="open"><i data-lucide="search"></i>Cari (Ctrl+K)</button><span id="status"></span><button id="panel" aria-label="Panel detail"><i data-lucide="panel-right"></i></button></header>
+<nav><div id="menu"></div><section id="explore" hidden><h2>Eksplorasi</h2><button id="home">Seluruh kabupaten</button><button id="town">Pusat kota</button><h3>Koordinat</h3><input id="koord" placeholder="-3.7890, 103.5370" aria-label="Lintang, bujur"><button id="pergi">Tampilkan</button><p id="info" role="status">Klik peta untuk melihat koordinat dan elevasi.</p><h3>Cari desa atau lokasi</h3><input type="search" id="cari" placeholder="Ketik nama"><div id="hasil"></div><h3>Kecamatan</h3><div id="list"></div></section><section id="statp" hidden><h2>Statistik</h2><p class="muted">Dashboard tampil di area utama.</p></section><section id="routep" hidden><h2>Rute perjalanan</h2><input id="a" placeholder="Awal: lintang, bujur"><button id="piliha">Pilih awal di peta</button><input id="b" placeholder="Tujuan: lintang, bujur"><button id="pilihb">Pilih tujuan di peta</button><br><button id="hitung">Cari rute</button><button id="hapusrute">Hapus rute</button><div id="rhasil" role="status"></div><p class="muted">Profil mobil (server demo OSRM). Durasi tanpa kondisi lalu lintas.</p></section><section id="measure" hidden><h2>Pengukuran</h2><button id="jarak">Ukur jarak</button><button id="bidang">Ukur luas</button><div id="ukur"></div><button id="csvukur">Ekspor CSV</button></section><section id="saved" hidden><h2>Lokasi tersimpan</h2><input id="nama" placeholder="Nama titik"><button id="simpan">Simpan titik</button><button id="csvtitik">Ekspor CSV</button><div id="tersimpan"></div></section><section id="layersp" hidden><h2>Lapisan peta</h2><div id="layers"></div><p class="muted">Peta dasar dipilih lewat tombol di kanan atas peta.</p></section><section id="topo" hidden><h2>Topografi dan elevasi</h2><p><span style="color:#1a9850">■</span> &lt;100 m <span style="color:#a6d96a">■</span> 100–300 <span style="color:#fee08b">■</span> 300–700 <span style="color:#f46d43">■</span> 700–1.200 <span style="color:#8c510a">■</span> &gt;1.200 m</p><p>Aktifkan “Dataran tinggi dan rendah” atau “Relief bukit” di Lapisan Peta. Klik peta lalu buka Eksplorasi untuk elevasi titik.</p><p>Tutupan lahan: <span style="color:#006400">■</span> pohon <span style="color:#f096ff">■</span> lahan tanaman <span style="color:#ffff4c">■</span> rumput <span style="color:#fa0000">■</span> permukiman <span style="color:#0064c8">■</span> air</p></section><section id="poip" hidden><h2>Fasilitas umum</h2><p>Cari fasilitas dengan Ctrl+K, atau atur kategorinya di Lapisan Peta.</p><div id="poil"></div></section><section id="about" hidden><h2>Tentang peta</h2><p>Batas wilayah: BPS 2020 (via HDX, repositori JfrAziz/indonesia-district). Jalan, sungai, rel, bangunan, POI: © kontributor OpenStreetMap (ODbL). Tutupan lahan: © ESA WorldCover 2021. Peta dasar: © Esri, OpenTopoMap (SRTM). Elevasi: Terrain Tiles.</p><p>Luas adalah estimasi geometri, bukan angka resmi.</p></section></nav>
+<main><div id="printhead"><h2>Peta Kabupaten Lahat</h2><div id="legenda"></div></div><div id="map"></div><div id="tools"><button id="seluruh" title="Seluruh kabupaten"><i data-lucide="maximize"></i></button><button id="kota" title="Pusat kota"><i data-lucide="building"></i></button><button id="salin" title="Salin koordinat"><i data-lucide="copy"></i></button><button id="bagi" title="Bagikan tautan"><i data-lucide="share-2"></i></button><button id="cetak" title="Cetak peta"><i data-lucide="printer"></i></button></div><div id="coord"></div><div id="stats" hidden></div></main>
+<aside id="detail" hidden><button id="tutup">Tutup</button><div id="dbody"></div></aside>
+<div id="palette" hidden><input id="q" type="search" placeholder="Kecamatan, desa, fasilitas, koordinat. Enter: cari online"><div id="res"></div></div><div id="toast" role="status" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/peta.js"></script>
+<script src="js/app.js"></script>
+<script src="js/geometri.js"></script>
+<script src="js/statistik.js"></script>
+<script src="js/wilayah.js"></script>
+<script src="js/pengukuran.js"></script>
+<script src="js/rute.js"></script>
+<script src="js/pencarian.js"></script>
+<script src="js/ekspor.js"></script>
+<script src="js/gerak.js"></script>
+<script src="js/tambahan.js"></script>
+</body></html>
