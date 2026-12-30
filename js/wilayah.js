@@ -19,7 +19,7 @@ function detail(f,jenis){
  el('button','Perbesar ke wilayah',p,()=>map.fitBounds(b));el('button','Salin koordinat',p,()=>salin(ko));
  const k=kec.find(x=>x.properties.name===nk);if(!isK&&k)el('button','Lihat kecamatan',p,()=>{map.fitBounds(L.geoJSON(k).getBounds());detail(k,'Kecamatan')});
  el('h3','Fasilitas dalam wilayah',p);if(!poi.length)el('p','Tidak ada fasilitas tercatat di data OSM.',p).className='muted';
- Object.keys(wp).forEach(g=>{const a=poi.filter(x=>x[2]===g);if(!a.length)return;const d=el('details',null,p);el('summary',g+' ('+a.length+')',d);a.forEach(([q,n])=>el('button',n,d,()=>map.setView(q,17)).className='row')});
+ Object.keys(wp).forEach(g=>{const a=poi.filter(x=>x[2]===g);if(!a.length)return;const dd=el('details',null,p);el('summary',g+' ('+a.length+')',dd);a.forEach(x=>{const [q,n,gg,d]=x,b=el('button',null,dd,()=>bukaPoiFasilitas(q,n,gg,d));b.className='row';el('b',judulPoi(n,gg,d),b);if(d&&d.jenis)el('small',d.jenis,b)})});
  el('h3',isK?'Desa/kelurahan':'Desa lain di kecamatan ini',p);desa.filter(x=>x!==f).forEach(x=>el('button',x.properties.name,p,()=>{map.fitBounds(L.geoJSON(x).getBounds());detail(x,'Desa/kelurahan')}).className='row');
 };
 el('p','Klik peta atau pilih kecamatan untuk melihat detail.',$('dbody')).className='muted';

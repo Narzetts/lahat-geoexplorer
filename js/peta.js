@@ -41,6 +41,30 @@ const luasRing=r=>Math.abs(r.reduce((s,p,i)=>{const q=r[(i+1)%r.length];return s
 const area=f=>polys(f.geometry).reduce((s,p)=>s+luasRing(p[0])-p.slice(1).reduce((a,h)=>a+luasRing(h),0),0);
 const fmt=n=>Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const kelasJalan=['Jalan arteri','Jalan kolektor utama','Jalan kolektor','Jalan permukiman / lokal','Jalan lingkungan / akses','Jalan setapak / track'];
+const dalamF=(f,lat,lon)=>polys(f.geometry).some(pl=>inRing([lon,lat],pl[0])&&!pl.slice(1).some(h=>inRing([lon,lat],h)));
+function wilayahTitik(p){const f=E.batas.find(x=>dalamF(x,p[0],p[1]));return f?f.properties.name+', Kec. '+f.properties.kec:''}
+const judulPoi=(n,g,d)=>n&&n!=='Tanpa nama'?n:(d&&d.jenis?d.jenis+' (tanpa nama)':g+' (tanpa nama)');
+const tautanGmaps=p=>'<a href="'+esc('https://www.google.com/maps/search/?api=1&query='+p[0].toFixed(6)+','+p[1].toFixed(6))+'" target="_blank" rel="noopener">Buka di Google Maps</a>';
+function htmlJalan(p,n,c,d){
+ d=d||{};const jenis=d.jenis||kelasJalan[c]||'Jalan';
+ const add=(k,v)=>{if(v!=null&&v!=='')rows.push([k,v])},rows=[];
+ add('Panjang ruas','± '+dist(panjang(p)));
+ add('Nomor rute',d.ref);add('Permukaan',d.permukaan);add('Kondisi',d.kondisi);add('Arah',d.satu_arah);add('Jalur',d.jalur);
+ add('Jembatan',d.jembatan);add('Terowongan',d.terowongan);add('Fungsi jalan',d.layanan);add('Akses',d.akses);add('Pengelola',d.operator);add('Catatan',d.catatan);
+ const a=p[(p.length-1)>>1],b=p[p.length>>1],tengah=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ return '<b>'+esc(n||'Jalan tanpa nama')+'</b><br><span class="muted">'+esc(jenis)+'</span>'+rows.map(([k,v])=>'<br>'+esc(k)+': '+esc(v)).join('')+'<br>'+tautanGmaps(tengah);
+}
+function htmlFasilitas(p,n,g,d){
+ d=d||{};const rows=[],add=(k,v)=>{if(v!=null&&v!=='')rows.push(esc(k)+': '+esc(v))};
+ add('Kategori',g);add('Wilayah',wilayahTitik(p));add('Alamat',d.alamat);
+ if(d.telepon)rows.push(esc('Telepon')+': <a href="tel:'+esc(String(d.telepon).replace(/[^\d+]/g,''))+'">'+esc(d.telepon)+'</a>');
+ if(d.situs){const u=/^https?:\/\//i.test(d.situs)?'<a href="'+esc(d.situs)+'" target="_blank" rel="noopener">'+esc(d.situs)+'</a>':esc(d.situs);rows.push(esc('Situs web')+': '+u)}
+ add('Jam buka',d.jam);add('Pengelola',d.operator);add('Agama',d.agama);add('Elevasi',d.elevasi);add('Fasilitas',d.fasilitas);add('Referensi',d.ref);add('Deskripsi',d.deskripsi);
+ add('Koordinat',p[0].toFixed(5)+', '+p[1].toFixed(5));
+ return '<b>'+esc(judulPoi(n,g,d))+'</b><br><span class="muted">'+esc(d.jenis||g)+'</span>'+rows.map(r=>'<br>'+r).join('')+'<br>'+tautanGmaps(p);
+}
+function bukaPoiFasilitas(p,n,g,d){map.setView(p,17);L.popup().setLatLng(p).setContent(htmlFasilitas(p,n,g,d)).openOn(map)}
 
 const kab=E.kab,kec=E.kec;
 const warna=['#84cc16','#facc15','#fb923c','#f472b6','#a78bfa','#38bdf8','#2dd4bf'];
@@ -49,7 +73,7 @@ const group=()=>L.layerGroup(),lapis={},auto=[];
 function layer(nama,min){const g=group(),wadah=group().addTo(map);lapis[nama]=wadah;auto.push([wadah,g,min]);return g}
 const pop=(l,n)=>{if(n)l.bindPopup(esc(n));return l};
 const gKec=layer('Batas kecamatan',0),gBatas=layer('Batas desa/kelurahan',0),gNama=layer('Nama kecamatan',10),gBld=layer('Bangunan (pusat kota)',15),gSungai=layer('Sungai',0),gAnak=layer('Anak sungai',11),
- gKecil=layer('Jalan kecil dan setapak',13),gLokal=layer('Jalan lokal',12),gUtama=layer('Jalan utama',0),gRel=layer('Rel kereta',0),gDesa=layer('Nama desa',12);
+ gKecil=layer('Jalan kecil dan setapak',0),gLokal=layer('Jalan lokal',0),gUtama=layer('Jalan utama',0),gRel=layer('Rel kereta',0),gDesa=layer('Nama desa',12);
 const teks=(p,n,c,w)=>L.marker(p,{interactive:false,icon:L.divIcon({className:c,html:esc(n),iconSize:[w,16]})});
 const cari=[];
 const listKec=kec.map((f,i)=>{
@@ -65,15 +89,17 @@ E.batas.forEach(f=>{const p=f.properties;
 const garis=L.geoJSON(kab,{style:{color:'#c2410c',weight:3,fill:false},interactive:false}).addTo(map);
 E.gedung.forEach(p=>L.polygon(p,{color:'#b45309',weight:1,fillOpacity:.4}).addTo(gBld));
 E.sungai.forEach(([p,n,a])=>pop(L.polyline(p,{color:'#2563eb',weight:a?1:2}),n).addTo(a?gAnak:gSungai));
-const gj=[['#be123c',4],['#ea580c',3.2],['#ca8a04',2.4],['#64748b',1.6],['#92400e',1]];
-E.jalan.sort((a,b)=>b[2]-a[2]).forEach(([p,n,c])=>pop(L.polyline(p,{color:gj[c][0],weight:gj[c][1],dashArray:c===4?'4 3':null}),n).addTo(c<3?gUtama:c===3?gLokal:gKecil));
+const gj=[['#be123c',4],['#ea580c',3.2],['#ca8a04',2.4],['#64748b',1.5],['#78716c',1.1],['#92400e',.9]];
+E.jalan.sort((a,b)=>b[2]-a[2]).forEach(([p,n,c,d])=>L.polyline(p,{color:gj[c][0],weight:gj[c][1],dashArray:c===5?'3 2':null,lineCap:'round',lineJoin:'round'}).bindPopup(()=>htmlJalan(p,n,c,d)).addTo(c<3?gUtama:c===3?gLokal:gKecil));
 E.rel.forEach(([p,n])=>pop(L.polyline(p,{color:'#111',weight:2,dashArray:'8 5'}),n).addTo(gRel));
 
-const wp={'Wisata dan gunung':'#d97706','Kesehatan':'#dc2626','Sekolah':'#2563eb','Tempat ibadah':'#7c3aed','Fasilitas lain':'#0f766e'};
-for(const [g,c] of Object.entries(wp)){
- const lg=layer(g,0);
- E.poi.filter(x=>x[2]===g).forEach(([p,n])=>{pop(L.circleMarker(p,{radius:5,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1}),n+' ('+g+')').addTo(lg);if(n!=='Tanpa nama')cari.push([n,g,p])});
-}
+const wp={'Wisata dan gunung':'#d97706','Kesehatan':'#dc2626','Pendidikan':'#2563eb','Tempat ibadah':'#7c3aed','Layanan publik':'#0f766e','Pasar dan belanja':'#be185d','Transportasi':'#475569','Fasilitas lain':'#64748b'};
+const lapisPoi={};
+for(const [g,c] of Object.entries(wp))lapisPoi[g]=layer(g,0);
+E.poi.forEach(x=>{const [p,n,g,d]=x,c=wp[g]||'#64748b';
+ const m=L.circleMarker(p,{radius:5.5,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1}).bindPopup(()=>htmlFasilitas(p,n,g,d));
+ m.addTo(lapisPoi[g]||lapisPoi['Fasilitas lain']);if(n!=='Tanpa nama')cari.push([n,g,p,x]);
+});
 function atur(){const z=map.getZoom();auto.forEach(([w,g,min])=>z>=min?w.addLayer(g):w.removeLayer(g))}
 map.on('zoomend',atur);
 // Tutupan lahan satelit (ESA WorldCover 2021, 10 m)
@@ -136,7 +162,7 @@ function tombol(wadah,teks,aksi){const b=document.createElement('button');b.text
 listKec.forEach(([n,l])=>tombol('list',n,()=>{map.fitBounds(l.getBounds());l.openPopup()}));
 $('cari').oninput=()=>{
  const q=$('cari').value.trim().toLowerCase();$('hasil').replaceChildren();
- if(q.length>1)cari.filter(x=>x[0].toLowerCase().includes(q)).slice(0,12).forEach(([n,j,p])=>tombol('hasil',n+' ('+j+')',()=>{map.setView(p,15);L.popup().setLatLng(p).setContent(esc(n)).openOn(map)}));
+ if(q.length>1)cari.filter(x=>x[0].toLowerCase().includes(q)).slice(0,12).forEach(x=>{const [n,j,p]=x;tombol('hasil',n+' ('+j+')',()=>{if(x[3]){const [pp,nn,gg,dd]=x[3];bukaPoiFasilitas(pp,nn,gg,dd)}else{map.setView(p,15);L.popup().setLatLng(p).setContent(esc(n)).openOn(map)}})});
 };
 $('home').onclick=()=>{map.closePopup();map.fitBounds(garis.getBounds())};
 $('town').onclick=()=>map.setView([-3.789,103.537],15);

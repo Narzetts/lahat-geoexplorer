@@ -28,6 +28,8 @@ section input,section select{width:100%;margin-bottom:6px}section input[type=che
 .cards .card svg{color:var(--g);width:20px;height:20px}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px;margin-top:14px}.ch{background:var(--w);border:1px solid var(--l);border-radius:12px;padding:12px}.ch div{position:relative}
 nav,#detail{animation:masuk .2s ease-out}@keyframes masuk{from{opacity:0;transform:translateX(-8px)}}#detail{line-height:1.6}#detail .cards{grid-template-columns:1fr 1fr}#detail .card b{font-size:15px}h2{letter-spacing:-.01em}section{padding-top:12px}
 #res h3{color:var(--g)}.load::before{content:'';display:inline-block;width:12px;height:12px;border:2px solid var(--l);border-top-color:var(--g);border-radius:50%;margin-right:6px;animation:p .7s linear infinite}@keyframes p{to{rotate:360deg}}
+.leaflet-popup-content{line-height:1.55}.leaflet-popup-content b{font-size:14px}.leaflet-popup-content a{color:var(--g)}
+.row small{display:block;opacity:.75}
 @media(min-width:1001px){#burger{display:inline-flex}body.ciut{grid-template-columns:0 1fr auto}body.ciut nav{visibility:hidden;padding:0;overflow:hidden}nav{grid-column:1}main{grid-column:2}#detail{grid-column:3}}
 @media(max-width:600px){header{gap:6px;padding:0 8px}header h1{font-size:12px;min-width:0}header h1 small,#status,#crumb{display:none}#open{margin-left:auto;font-size:0}#tools{left:46px;right:54px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

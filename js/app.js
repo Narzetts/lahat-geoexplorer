@@ -48,9 +48,9 @@ menu.forEach(([i,t,id])=>{const b=el('button',null,$('menu'),()=>buka(id,t));b.d
 listKec.forEach(([n],i)=>$('list').children[i].addEventListener('click',()=>detail(kec.find(f=>f.properties.name===n),'Kecamatan')));
 $('tutup').onclick=()=>{$('detail').hidden=true};
 // Pencarian global
-const indeks=[...E.kec.map(f=>{const c=L.geoJSON(f).getBounds().getCenter();return{n:f.properties.name,j:'Kecamatan',p:[c.lat,c.lng],f}}),...E.batas.map(f=>{const c=L.geoJSON(f).getBounds().getCenter();return{n:f.properties.name,j:'Desa/kelurahan',k:f.properties.kec,p:[c.lat,c.lng],f}}),...E.poi.filter(x=>x[1]!=='Tanpa nama').map(([p,n,g])=>({n,j:g,p,k:E.kec.find(f=>inside(f,p[1],p[0]))?.properties.name}))];
+const indeks=[...E.kec.map(f=>{const c=L.geoJSON(f).getBounds().getCenter();return{n:f.properties.name,j:'Kecamatan',p:[c.lat,c.lng],f}}),...E.batas.map(f=>{const c=L.geoJSON(f).getBounds().getCenter();return{n:f.properties.name,j:'Desa/kelurahan',k:f.properties.kec,p:[c.lat,c.lng],f}}),...E.poi.filter(x=>x[1]!=='Tanpa nama').map(x=>({n:x[1],j:x[2],p:x[0],k:E.kec.find(f=>inside(f,x[0][1],x[0][0]))?.properties.name,poi:x}))];
 const koordinat=s=>{const m=s.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);return m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180?[+m[1],+m[2]]:null};
-function ke(x){$('palette').hidden=true;buka('explore','Eksplorasi Peta');map.setView(x.p,x.f?13:16);const d=el('div');el('b',x.n,d);el('div',x.j+(x.k?' · '+x.k:'')+' · '+x.p[0].toFixed(5)+', '+x.p[1].toFixed(5),d);L.popup().setLatLng(x.p).setContent(d).openOn(map);if(x.f)detail(x.f,x.j)}
+function ke(x){$('palette').hidden=true;buka('explore','Eksplorasi Peta');map.setView(x.p,x.f?13:x.poi?17:16);if(x.poi){const [p,n,g,d]=x.poi;L.popup().setLatLng(p).setContent(htmlFasilitas(p,n,g,d)).openOn(map);return}const d=el('div');el('b',x.n,d);el('div',x.j+(x.k?' · '+x.k:'')+' · '+x.p[0].toFixed(5)+', '+x.p[1].toFixed(5),d);L.popup().setLatLng(x.p).setContent(d).openOn(map);if(x.f)detail(x.f,x.j)}
 const item=(x,box)=>{const b=el('button',null,box,()=>ke(x));b.className='row';el('b',x.n,b);el('small',x.j+(x.k?' · '+x.k:'')+' · '+x.p[0].toFixed(4)+', '+x.p[1].toFixed(4),b)};
 let timer,ctrl,lastReq=0;const cache={};
 const cari_=()=>{$('palette').hidden=false;$('q').focus()};
@@ -67,7 +67,15 @@ function setUjung(k,p){ujung[k]?.remove();ujung[k]=L.circleMarker(p,{radius:8,co
 ['a','b'].forEach(k=>{$('pilih'+k).onclick=()=>{map.pm?.disableDraw();mode=k;toast('Klik peta untuk memilih titik '+(k==='a'?'awal.':'tujuan.'))};$(k).onchange=()=>{const p=koordinat($(k).value);p?setUjung(k,p):toast('Format: lintang, bujur')}});
 const arah={left:'kiri',right:'kanan','slight left':'serong kiri','slight right':'serong kanan','sharp left':'tajam ke kiri','sharp right':'tajam ke kanan',straight:'lurus',uturn:'putar balik'};
 $('hapusrute').onclick=()=>{rc?.abort();rc=null;rute.clearLayers();['a','b'].forEach(k=>{ujung[k]?.remove();$(k).value=''});$('rhasil').textContent='';mode=null};
-E.poi.filter(x=>x[1]!=='Tanpa nama').forEach(([p,n,g])=>el('button',n+' · '+g,$('poil'),()=>ke({n,j:g,p})).className='row');
+el('p','Total '+E.poi.length+' fasilitas tercatat. Klik nama untuk melihat detail di peta.',$('poil')).className='muted';
+Object.keys(wp).forEach(g=>{
+ const a=E.poi.filter(x=>x[2]===g);if(!a.length)return;
+ el('h3',g+' ('+a.length+')',$('poil'));
+ a.slice().sort((x,y)=>judulPoi(x[1],g,x[3]).localeCompare(judulPoi(y[1],g,y[3]),'id')).forEach(x=>{
+  const [p,n,gg,d]=x,b=el('button',null,$('poil'),()=>bukaPoiFasilitas(p,n,gg,d));b.className='row';
+  el('b',judulPoi(n,gg,d),b);const sub=[d&&d.jenis,wilayahTitik(p)].filter(Boolean).join(' · ');if(sub)el('small',sub,b);
+ });
+});
 // Koordinat, lokasi tersimpan, berbagi
 let simpanan=[],memori=true;try{simpanan=JSON.parse(localStorage.getItem('lahat-lokasi')||'[]').filter(x=>Array.isArray(x.p)&&koordinat(x.p.join(',')))}catch(e){memori=false}
 function tampilSimpan(){const b=$('tersimpan');b.textContent='';if(!simpanan.length)el('p','Belum ada. Klik peta, lalu tekan Simpan titik.',b);simpanan.forEach((x,i)=>{el('button',String(x.n),b,()=>map.setView(x.p,16)).className='row';el('button','Hapus',b,()=>{simpanan.splice(i,1);tulis()})})}
